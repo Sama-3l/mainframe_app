@@ -32,7 +32,7 @@ class _ApiService implements ApiService {
       Options(method: 'POST', headers: _headers, extra: _extra)
           .compose(
             _dio.options,
-            '/uploads',
+            '/v1/uploads',
             queryParameters: queryParameters,
             data: _data,
           )
@@ -70,7 +70,7 @@ class _ApiService implements ApiService {
       Options(method: 'GET', headers: _headers, extra: _extra)
           .compose(
             _dio.options,
-            '/images',
+            '/v1/images',
             queryParameters: queryParameters,
             data: _data,
           )
@@ -108,7 +108,7 @@ class _ApiService implements ApiService {
       Options(method: 'DELETE', headers: _headers, extra: _extra)
           .compose(
             _dio.options,
-            '/images/${mediaId}',
+            '/v1/images/${mediaId}',
             queryParameters: queryParameters,
             data: _data,
           )
@@ -140,7 +140,7 @@ class _ApiService implements ApiService {
       Options(method: 'POST', headers: _headers, extra: _extra)
           .compose(
             _dio.options,
-            '/pair',
+            '/v1/pair',
             queryParameters: queryParameters,
             data: _data,
           )
@@ -170,7 +170,7 @@ class _ApiService implements ApiService {
       Options(method: 'POST', headers: _headers, extra: _extra)
           .compose(
             _dio.options,
-            '/unpair',
+            '/v1/unpair',
             queryParameters: queryParameters,
             data: _data,
           )
@@ -180,6 +180,124 @@ class _ApiService implements ApiService {
     late ApiResponse<void> _value;
     try {
       _value = ApiResponse<void>.fromJson(_result.data!, (json) => () {}());
+    } on Object catch (e, s) {
+      errorLogger?.logError(e, s, _options, response: _result);
+      rethrow;
+    }
+    return _value;
+  }
+
+  @override
+  Future<ApiResponse<StartUploadResponseModel>> startUpload(
+    Map<String, dynamic> body,
+  ) async {
+    final _extra = <String, dynamic>{};
+    final queryParameters = <String, dynamic>{};
+    final _headers = <String, dynamic>{};
+    final _data = <String, dynamic>{};
+    _data.addAll(body);
+    final _options = _setStreamType<ApiResponse<StartUploadResponseModel>>(
+      Options(method: 'POST', headers: _headers, extra: _extra)
+          .compose(
+            _dio.options,
+            '/v2/uploads',
+            queryParameters: queryParameters,
+            data: _data,
+          )
+          .copyWith(baseUrl: _combineBaseUrls(_dio.options.baseUrl, baseUrl)),
+    );
+    final _result = await _dio.fetch<Map<String, dynamic>>(_options);
+    late ApiResponse<StartUploadResponseModel> _value;
+    try {
+      _value = ApiResponse<StartUploadResponseModel>.fromJson(
+        _result.data!,
+        (json) =>
+            StartUploadResponseModel.fromJson(json as Map<String, dynamic>),
+      );
+    } on Object catch (e, s) {
+      errorLogger?.logError(e, s, _options, response: _result);
+      rethrow;
+    }
+    return _value;
+  }
+
+  @override
+  Future<ApiResponse<ChunkUploadResponseModel>> uploadChunk(
+    String uploadId,
+    int index,
+    Stream<List<int>> data,
+    String contentType,
+    int contentLength,
+    String chunkSha256,
+    void Function(int, int)? onSendProgress,
+  ) async {
+    final _extra = <String, dynamic>{};
+    final queryParameters = <String, dynamic>{};
+    queryParameters.removeWhere((k, v) => v == null);
+    final _headers = <String, dynamic>{
+      r'Content-Type': contentType,
+      r'Content-Length': contentLength,
+      r'X-Chunk-SHA256': chunkSha256,
+    };
+    _headers.removeWhere((k, v) => v == null);
+    final _data = data;
+    final _options = _setStreamType<ApiResponse<ChunkUploadResponseModel>>(
+      Options(
+            method: 'PUT',
+            headers: _headers,
+            extra: _extra,
+            contentType: contentType,
+          )
+          .compose(
+            _dio.options,
+            '/v2/uploads/${uploadId}/chunks/${index}',
+            queryParameters: queryParameters,
+            data: _data,
+            onSendProgress: onSendProgress,
+          )
+          .copyWith(baseUrl: _combineBaseUrls(_dio.options.baseUrl, baseUrl)),
+    );
+    final _result = await _dio.fetch<Map<String, dynamic>>(_options);
+    late ApiResponse<ChunkUploadResponseModel> _value;
+    try {
+      _value = ApiResponse<ChunkUploadResponseModel>.fromJson(
+        _result.data!,
+        (json) =>
+            ChunkUploadResponseModel.fromJson(json as Map<String, dynamic>),
+      );
+    } on Object catch (e, s) {
+      errorLogger?.logError(e, s, _options, response: _result);
+      rethrow;
+    }
+    return _value;
+  }
+
+  @override
+  Future<ApiResponse<CompleteUploadResponseModel>> completeUpload(
+    String uploadId,
+  ) async {
+    final _extra = <String, dynamic>{};
+    final queryParameters = <String, dynamic>{};
+    final _headers = <String, dynamic>{};
+    const Map<String, dynamic>? _data = null;
+    final _options = _setStreamType<ApiResponse<CompleteUploadResponseModel>>(
+      Options(method: 'POST', headers: _headers, extra: _extra)
+          .compose(
+            _dio.options,
+            '/v2/uploads/${uploadId}/complete',
+            queryParameters: queryParameters,
+            data: _data,
+          )
+          .copyWith(baseUrl: _combineBaseUrls(_dio.options.baseUrl, baseUrl)),
+    );
+    final _result = await _dio.fetch<Map<String, dynamic>>(_options);
+    late ApiResponse<CompleteUploadResponseModel> _value;
+    try {
+      _value = ApiResponse<CompleteUploadResponseModel>.fromJson(
+        _result.data!,
+        (json) =>
+            CompleteUploadResponseModel.fromJson(json as Map<String, dynamic>),
+      );
     } on Object catch (e, s) {
       errorLogger?.logError(e, s, _options, response: _result);
       rethrow;

@@ -103,7 +103,7 @@ class _GalleryState extends State<Gallery> {
                     Padding(
                       padding: const EdgeInsets.only(right: 16.0),
                       child: IconButton(
-                        onPressed: () {},
+                        onPressed: () => cubit.unpair(context),
                         padding: EdgeInsets.zero,
                         style: const ButtonStyle(
                           tapTargetSize: MaterialTapTargetSize

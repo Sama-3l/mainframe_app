@@ -20,6 +20,9 @@ import 'package:mainframe_app/features/pair/presentation/logic/PairScreenCubit/p
 import 'package:mainframe_app/features/splash/presentation/logic/cubits/SplashScreenCubit/splash_screen_cubit.dart';
 import 'package:mainframe_app/features/upload/data/datasource/remote/upload_datasource_remote.dart';
 import 'package:mainframe_app/features/upload/data/repo/upload_media_repo_impl.dart';
+import 'package:mainframe_app/features/upload/data/usecase/chunk_upload_usecase.dart';
+import 'package:mainframe_app/features/upload/data/usecase/complete_upload_usecase.dart';
+import 'package:mainframe_app/features/upload/data/usecase/start_upload_usecase.dart';
 import 'package:mainframe_app/features/upload/data/usecase/upload_media_usecase.dart';
 import 'package:mainframe_app/features/upload/domain/repo/upload_media_repo.dart';
 
@@ -63,8 +66,10 @@ Future<void> _galleryDependencies() async {
     () => GalleryCubit(
       sl<SecureStorageService>(),
       sl<GetImagesUsecase>(),
-      sl<UploadMediaUsecase>(),
       sl<UnpairUsecase>(),
+      sl<StartUploadUsecase>(),
+      sl<ChunkUploadUsecase>(),
+      sl<CompleteUploadUsecase>(),
     ),
   );
 
@@ -86,6 +91,15 @@ Future<void> _uploadDependencies() async {
   // 5. Usecases
   sl.registerLazySingleton<UploadMediaUsecase>(
     () => UploadMediaUsecase(repository: sl<UploadMediaRepo>()),
+  );
+  sl.registerLazySingleton<StartUploadUsecase>(
+    () => StartUploadUsecase(repository: sl<UploadMediaRepo>()),
+  );
+  sl.registerLazySingleton<ChunkUploadUsecase>(
+    () => ChunkUploadUsecase(repository: sl<UploadMediaRepo>()),
+  );
+  sl.registerLazySingleton<CompleteUploadUsecase>(
+    () => CompleteUploadUsecase(repository: sl<UploadMediaRepo>()),
   );
 }
 

@@ -3,8 +3,10 @@
 /// Never hardcode a route string anywhere else in the codebase.
 abstract final class ApiEndpoints {
   // ── Auth ─────────────────────────────────────────────────────────
-  static const String upload = '/uploads';
-  static const String images = '/images';
-  static const String pair = '/pair';
-  static const String unpair = '/unpair';
+  static const String upload = '/v1/uploads';
+  static const String images = '/v1/images';
+  static const String pair = '/v1/pair';
+  static const String unpair = '/v1/unpair';
+
+  static const String uploadV2 = '/v2/uploads';
 }
