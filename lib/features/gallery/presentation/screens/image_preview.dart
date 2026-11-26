@@ -48,7 +48,7 @@ class _ImagePreviewState extends State<ImagePreview> {
                 (() {
                   // 2. Predefined Named Format (e.g., Mon, Oct 19, 2026)
                   String namedFormat = DateFormat.yMd().add_jm().format(
-                    gallery[state.index].file.addedAt,
+                    gallery[state.index].sortAt,
                   );
                   return namedFormat;
                 })(),
@@ -98,11 +98,12 @@ class _ImagePreviewState extends State<ImagePreview> {
                                 overlayColor: Colors.transparent,
                                 tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                               ),
-                              onPressed: () => cubit.deleteImage(
-                                context,
-                                gallery[state.index].file.name,
-                                _pageController,
-                              ),
+                              onPressed: () {},
+                              // () => cubit.deleteImage(
+                              //   context,
+                              //   gallery[state.index].id,
+                              //   _pageController,
+                              // ),
                               child: state.deleteLoading
                                   ? SizedBox(
                                       height: 24,
@@ -134,7 +135,7 @@ class _ImagePreviewState extends State<ImagePreview> {
                     controller: _pageController,
                     itemCount: gallery.length,
                     itemBuilder: (context, index) {
-                      final name = gallery[index].file.name;
+                      final mediaId = gallery[index].id;
                       return Center(
                         child: SizedBox(
                           width: double.infinity,
@@ -148,7 +149,7 @@ class _ImagePreviewState extends State<ImagePreview> {
                                     gallery[index].bytes!,
                                     fit: BoxFit.cover,
                                   )
-                                : CustomCacheImage(name),
+                                : CustomCacheImage(mediaId),
                           ),
                         ),
                       );
@@ -170,7 +171,7 @@ class _ImagePreviewState extends State<ImagePreview> {
                       separatorBuilder: (context, index) => 8.horizontalSpace,
                       scrollDirection: Axis.horizontal,
                       itemBuilder: (context, index) {
-                        final name = gallery[index].file.name;
+                        final mediaId = gallery[index].id;
                         return InkWell(
                           onTap: () => _pageController.animateToPage(
                             index,
@@ -200,7 +201,7 @@ class _ImagePreviewState extends State<ImagePreview> {
                                         gallery[index].bytes!,
                                         fit: BoxFit.cover,
                                       )
-                                    : CustomCacheImage(name),
+                                    : CustomCacheImage(mediaId),
                               ),
                             ),
                           ),

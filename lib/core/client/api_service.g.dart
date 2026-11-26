@@ -70,7 +70,7 @@ class _ApiService implements ApiService {
       Options(method: 'GET', headers: _headers, extra: _extra)
           .compose(
             _dio.options,
-            '/v1/images',
+            '/v1/media',
             queryParameters: queryParameters,
             data: _data,
           )

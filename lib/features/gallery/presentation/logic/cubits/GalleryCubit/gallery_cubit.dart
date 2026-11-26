@@ -64,19 +64,6 @@ class GalleryCubit extends Cubit<GalleryState> {
     } else {
       _secureStorageService.deleteAll();
       GoRouter.of(context).goNamed(Routes.pair);
-      // ScaffoldMessenger.of(context).showSnackBar(
-      //   SnackBar(
-      //     backgroundColor: ColorsConstants.background,
-      //     content: Text("Device ID Not Found", style: TextStyles.labelMedium),
-      //     action: SnackBarAction(
-      //       label: "Re-Pair ?",
-      //       onPressed: () {
-      //         _secureStorageService.deleteAll();
-      //         GoRouter.of(context).goNamed(Routes.pair);
-      //       },
-      //     ),
-      //   ),
-      // );
     }
   }
 
@@ -149,14 +136,10 @@ class GalleryCubit extends Cubit<GalleryState> {
       final files = await Future.wait(
         picked.map((e) async {
           final bytes = await e.readAsBytes();
-          return GalleryEntity(
-            file: FileEntity(
-              name: e.name,
-              fileType: e.mimeType ?? lookupMimeType(e.path) ?? 'image/jpeg',
-              addedAt: DateTime.now(),
-            ),
-            data: "",
-            bytes: bytes,
+          return GalleryEntity.localImage(
+            e.name,
+            e.mimeType ?? lookupMimeType(e.path) ?? 'image/jpeg',
+            bytes,
           );
         }),
       );
@@ -281,10 +264,27 @@ class GalleryCubit extends Cubit<GalleryState> {
               );
             },
             (_) async {
-              print("here");
               final complete = await _completeUploadUsecase(response.uploadId);
 
-              complete.fold((err) {}, (res) {});
+              complete.fold(
+                (err) {
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    SnackBar(
+                      backgroundColor: ColorsConstants.background,
+                      content: Text(
+                        err.message,
+                        style: TextStyles.titleMedium.copyWith(
+                          color: ColorsConstants.onBackground,
+                        ),
+                      ),
+                    ),
+                  );
+                },
+                (res) async {
+                  await loadImages(context);
+                  emit(state.copyWith(uploadLoading: false));
+                },
+              );
             },
           );
         },

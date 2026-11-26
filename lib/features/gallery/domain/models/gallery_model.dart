@@ -4,49 +4,79 @@ import 'package:mainframe_app/features/gallery/domain/entities/gallery_entity.da
 part 'gallery_model.g.dart';
 
 @JsonSerializable()
-class FileModel {
-  final String name;
-  final String fileType;
-  final DateTime addedAt;
-  FileModel({
-    required this.name,
-    required this.fileType,
-    required this.addedAt,
-  });
-
-  factory FileModel.fromEntity(FileEntity entity) {
-    return FileModel(
-      name: entity.name,
-      fileType: entity.fileType,
-      addedAt: entity.addedAt,
-    );
-  }
-
-  FileEntity toEntity() {
-    return FileEntity(name: name, fileType: fileType, addedAt: addedAt);
-  }
-
-  factory FileModel.fromJson(Map<String, dynamic> json) =>
-      _$FileModelFromJson(json);
-
-  Map<String, dynamic> toJson() => _$FileModelToJson(this);
-}
-
-@JsonSerializable()
 class GalleryModel {
-  final FileModel file;
-  final String data;
-  GalleryModel({required this.file, required this.data});
+  final String id;
+  final String ownerId;
+  final String type;
+  final String originalFilename;
+  final String mimeType;
+  final int sizeBytes;
+  final DateTime? capturedAt;
+  final DateTime sortAt;
+  final DateTime uploadedAt;
+  final DateTime modifiedAt;
+  final String deviceModel;
+  final String deviceOs;
+  final String status;
+  final String? error;
+  final String? deletedAt;
+
+  GalleryModel({
+    required this.id,
+    required this.ownerId,
+    required this.type,
+    required this.originalFilename,
+    required this.mimeType,
+    required this.sizeBytes,
+    required this.capturedAt,
+    required this.sortAt,
+    required this.uploadedAt,
+    required this.modifiedAt,
+    required this.deviceModel,
+    required this.deviceOs,
+    required this.status,
+    this.error,
+    this.deletedAt,
+  });
 
   factory GalleryModel.fromEntity(GalleryEntity entity) {
     return GalleryModel(
-      file: FileModel.fromEntity(entity.file),
-      data: entity.data,
+      id: entity.id,
+      ownerId: entity.ownerId,
+      type: entity.type,
+      originalFilename: entity.originalFilename,
+      mimeType: entity.mimeType,
+      sizeBytes: entity.sizeBytes,
+      capturedAt: entity.capturedAt,
+      sortAt: entity.sortAt,
+      uploadedAt: entity.uploadedAt,
+      modifiedAt: entity.modifiedAt,
+      deviceModel: entity.deviceModel,
+      deviceOs: entity.deviceOs,
+      status: entity.status,
+      error: entity.error,
+      deletedAt: entity.deletedAt,
     );
   }
 
   GalleryEntity toEntity() {
-    return GalleryEntity(file: file.toEntity(), data: data);
+    return GalleryEntity(
+      id: id,
+      ownerId: ownerId,
+      type: type,
+      originalFilename: originalFilename,
+      mimeType: mimeType,
+      sizeBytes: sizeBytes,
+      capturedAt: capturedAt,
+      sortAt: sortAt,
+      uploadedAt: uploadedAt,
+      modifiedAt: modifiedAt,
+      deviceModel: deviceModel,
+      deviceOs: deviceOs,
+      status: status,
+      error: error,
+      deletedAt: deletedAt,
+    );
   }
 
   factory GalleryModel.fromJson(Map<String, dynamic> json) =>

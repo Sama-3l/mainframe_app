@@ -232,17 +232,17 @@ class _GalleryState extends State<Gallery> {
                       gridDelegate:
                           const SliverGridDelegateWithFixedCrossAxisCount(
                             crossAxisCount: 3,
-                            crossAxisSpacing: 8,
-                            mainAxisSpacing: 8,
+                            crossAxisSpacing: 4,
+                            mainAxisSpacing: 4,
                             childAspectRatio: 1,
                           ),
                       itemBuilder: (context, index) {
-                        final name = state.gallery[index]?.file.name;
-                        if (name == null) {
+                        final mediaId = state.gallery[index]?.id;
+                        if (mediaId == null) {
                           return Container(color: Colors.grey.shade700);
                         }
                         return InkWell(
-                          key: ValueKey(name),
+                          key: ValueKey(mediaId),
                           onTap: () => GoRouter.of(context).pushNamed(
                             Routes.imagePreview,
                             extra: ImagePreviewWidgetEntity(
@@ -252,7 +252,7 @@ class _GalleryState extends State<Gallery> {
                               imageIndex: index,
                             ),
                           ),
-                          child: CustomCacheImage(name, lowerRes: true),
+                          child: CustomCacheImage(mediaId, lowerRes: true),
                         );
                       },
                     ),

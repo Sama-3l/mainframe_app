@@ -6,22 +6,41 @@ part of 'gallery_model.dart';
 // JsonSerializableGenerator
 // **************************************************************************
 
-FileModel _$FileModelFromJson(Map<String, dynamic> json) => FileModel(
-  name: json['name'] as String,
-  fileType: json['fileType'] as String,
-  addedAt: DateTime.parse(json['addedAt'] as String),
-);
-
-Map<String, dynamic> _$FileModelToJson(FileModel instance) => <String, dynamic>{
-  'name': instance.name,
-  'fileType': instance.fileType,
-  'addedAt': instance.addedAt.toIso8601String(),
-};
-
 GalleryModel _$GalleryModelFromJson(Map<String, dynamic> json) => GalleryModel(
-  file: FileModel.fromJson(json['file'] as Map<String, dynamic>),
-  data: json['data'] as String,
+  id: json['id'] as String,
+  ownerId: json['ownerId'] as String,
+  type: json['type'] as String,
+  originalFilename: json['originalFilename'] as String,
+  mimeType: json['mimeType'] as String,
+  sizeBytes: (json['sizeBytes'] as num).toInt(),
+  capturedAt: json['capturedAt'] == null
+      ? null
+      : DateTime.parse(json['capturedAt'] as String),
+  sortAt: DateTime.parse(json['sortAt'] as String),
+  uploadedAt: DateTime.parse(json['uploadedAt'] as String),
+  modifiedAt: DateTime.parse(json['modifiedAt'] as String),
+  deviceModel: json['deviceModel'] as String,
+  deviceOs: json['deviceOs'] as String,
+  status: json['status'] as String,
+  error: json['error'] as String?,
+  deletedAt: json['deletedAt'] as String?,
 );
 
 Map<String, dynamic> _$GalleryModelToJson(GalleryModel instance) =>
-    <String, dynamic>{'file': instance.file, 'data': instance.data};
+    <String, dynamic>{
+      'id': instance.id,
+      'ownerId': instance.ownerId,
+      'type': instance.type,
+      'originalFilename': instance.originalFilename,
+      'mimeType': instance.mimeType,
+      'sizeBytes': instance.sizeBytes,
+      'capturedAt': instance.capturedAt?.toIso8601String(),
+      'sortAt': instance.sortAt.toIso8601String(),
+      'uploadedAt': instance.uploadedAt.toIso8601String(),
+      'modifiedAt': instance.modifiedAt.toIso8601String(),
+      'deviceModel': instance.deviceModel,
+      'deviceOs': instance.deviceOs,
+      'status': instance.status,
+      'error': instance.error,
+      'deletedAt': instance.deletedAt,
+    };

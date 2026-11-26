@@ -8,5 +8,6 @@ abstract final class ApiEndpoints {
   static const String pair = '/v1/pair';
   static const String unpair = '/v1/unpair';
 
+  static const String loadMedia = '/v1/media';
   static const String uploadV2 = '/v2/uploads';
 }

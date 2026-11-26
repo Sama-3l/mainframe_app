@@ -24,7 +24,7 @@ abstract class ApiService {
     @Body() FormData body,
   );
 
-  @GET(ApiEndpoints.images)
+  @GET(ApiEndpoints.loadMedia)
   Future<ApiResponse<List<GalleryModel>>> getImages(
     @Query('page') int page,
     @Query('limit') int limit,
