@@ -6,6 +6,7 @@ import 'package:mainframe_app/features/pair/domain/models/pair_response_model.da
 abstract class PairRemoteDatasource {
   Future<ApiResponse<PairResponseModel>> pair(Map<String, dynamic> body);
   Future<ApiResponse<void>> unpair(String deviceId);
+  Future<ApiResponse<void>> checkServerStatus();
 }
 
 class PairRemoteDatasourceImpl extends PairRemoteDatasource {
@@ -20,4 +21,8 @@ class PairRemoteDatasourceImpl extends PairRemoteDatasource {
   @override
   Future<ApiResponse<void>> unpair(String deviceId) =>
       genericDataSourceMethod(method: () => _apiService.unpair(deviceId));
+
+  @override
+  Future<ApiResponse<void>> checkServerStatus() =>
+      genericDataSourceMethod(method: () => _apiService.checkServerStatus());
 }

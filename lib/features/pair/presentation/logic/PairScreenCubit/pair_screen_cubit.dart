@@ -6,8 +6,10 @@ import 'package:device_info_plus/device_info_plus.dart';
 import 'package:flutter/material.dart';
 import 'package:mainframe_app/core/config/api_config.dart';
 import 'package:mainframe_app/core/constants/constants.dart';
+import 'package:mainframe_app/core/constants/usecase.dart';
 import 'package:mainframe_app/core/services/secure_storage.dart';
 import 'package:mainframe_app/features/pair/data/entities/pair_usecase_entity.dart';
+import 'package:mainframe_app/features/pair/data/usecases/check_server_status_usecase.dart';
 import 'package:mainframe_app/features/pair/data/usecases/pair_usecase.dart';
 import 'package:mainframe_app/features/pair/domain/entities/pairing_data_entity.dart';
 import 'package:mainframe_app/features/pair/domain/models/pairing_data_model.dart';
@@ -19,9 +21,13 @@ part 'pair_screen_state.dart';
 class PairScreenCubit extends Cubit<PairScreenState> {
   final SecureStorageService secureStorageService;
   final PairUsecase _pairUsecase;
+  final CheckServerStatusUsecase _checkServerStatusUsecase;
 
-  PairScreenCubit(this.secureStorageService, this._pairUsecase)
-    : super(PairScreenInitial());
+  PairScreenCubit(
+    this.secureStorageService,
+    this._pairUsecase,
+    this._checkServerStatusUsecase,
+  ) : super(PairScreenInitial());
 
   Future<void> verifyPair(String normalized, PairingDataEntity entity) async {
     final info = DeviceInfoPlugin();
@@ -79,22 +85,32 @@ class PairScreenCubit extends Cubit<PairScreenState> {
     try {
       final json = jsonDecode(text) as Map<String, dynamic>;
       final entity = PairingDataModel.fromJson(json).toEntity();
-
       controller.stop();
       final uri = Uri.tryParse(entity.url.trim());
-      if (uri == null || uri.scheme != 'https' || uri.host.isEmpty) {
+      if (uri == null || uri.host.isEmpty) {
         emit(PairScreenError());
         return;
       }
 
       final normalized = uri.toString().replaceAll(RegExp(r'/+$'), '');
-
       await sl<SecureStorageService>().write(AppConstants.apiURL, normalized);
-      await sl<SecureStorageService>().write(
-        AppConstants.serverId,
-        entity.serverId,
+
+      final result = await _checkServerStatusUsecase(NoParams());
+
+      result.fold(
+        (_) async {
+          await sl<SecureStorageService>().deleteKey(AppConstants.apiURL);
+          emit(PairScreenError());
+          return;
+        },
+        (_) async {
+          await sl<SecureStorageService>().write(
+            AppConstants.serverId,
+            entity.serverId,
+          );
+          verifyPair(normalized, entity);
+        },
       );
-      verifyPair(normalized, entity);
     } catch (e) {
       // Invalid QR (not JSON, wrong format, etc.): allow scanning again
       debugPrint('Invalid barcode: $e');

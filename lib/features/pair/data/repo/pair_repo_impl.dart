@@ -34,4 +34,12 @@ class PairRepoImpl extends PairRepo {
           return;
         },
       );
+
+  @override
+  Future<Either<Failure, void>> checkServerStatus() => genericRepositoryMethod(
+    method: () async {
+      await _datasource.checkServerStatus();
+      return;
+    },
+  );
 }

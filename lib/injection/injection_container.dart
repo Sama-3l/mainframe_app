@@ -12,6 +12,7 @@ import 'package:mainframe_app/features/gallery/domain/repo/gallery_repo.dart';
 import 'package:mainframe_app/features/gallery/presentation/logic/cubits/GalleryCubit/gallery_cubit.dart';
 import 'package:mainframe_app/features/gallery/presentation/logic/cubits/ImagePreviewCubit/image_preview_cubit.dart';
 import 'package:mainframe_app/features/pair/data/datasource/remote/pair_remote_datasource.dart';
+import 'package:mainframe_app/features/pair/data/usecases/check_server_status_usecase.dart';
 import 'package:mainframe_app/features/pair/data/usecases/pair_usecase.dart';
 import 'package:mainframe_app/features/pair/data/repo/pair_repo_impl.dart';
 import 'package:mainframe_app/features/pair/data/usecases/unpair_usecase.dart';
@@ -116,6 +117,9 @@ Future<void> _pairDependencies() async {
   // 5. Usecases
   sl.registerLazySingleton<PairUsecase>(() => PairUsecase(sl<PairRepo>()));
   sl.registerLazySingleton<UnpairUsecase>(() => UnpairUsecase(sl<PairRepo>()));
+  sl.registerLazySingleton<CheckServerStatusUsecase>(
+    () => CheckServerStatusUsecase(sl<PairRepo>()),
+  );
 }
 
 Future<void> _authDependencies() async {
@@ -123,6 +127,10 @@ Future<void> _authDependencies() async {
     () => SplashScreenCubit(secureStorage: sl<SecureStorageService>()),
   );
   sl.registerFactory<PairScreenCubit>(
-    () => PairScreenCubit(sl<SecureStorageService>(), sl<PairUsecase>()),
+    () => PairScreenCubit(
+      sl<SecureStorageService>(),
+      sl<PairUsecase>(),
+      sl<CheckServerStatusUsecase>(),
+    ),
   );
 }
