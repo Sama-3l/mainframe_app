@@ -6,6 +6,10 @@ sealed class SplashScreenState {
 
 final class SplashScreenInitial extends SplashScreenState {}
 
-final class SplashScreenSuccess extends SplashScreenState {}
+final class SplashScreenSuccess extends SplashScreenState {
+  final List<GalleryWireframeEntity> galleryWireFrame;
+
+  SplashScreenSuccess({required this.galleryWireFrame});
+}
 
 final class SplashScreenError extends SplashScreenState {}

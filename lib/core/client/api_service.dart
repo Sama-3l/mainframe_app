@@ -2,6 +2,7 @@ import 'package:dio/dio.dart';
 import 'package:mainframe_app/core/client/api_response.dart';
 import 'package:mainframe_app/core/constants/api_endpoints.dart';
 import 'package:mainframe_app/features/gallery/domain/models/gallery_model.dart';
+import 'package:mainframe_app/features/gallery/domain/models/gallery_wireframe_model.dart';
 import 'package:mainframe_app/features/pair/domain/models/pair_response_model.dart';
 import 'package:mainframe_app/features/upload/domain/models/chunk_upload_response_model.dart';
 import 'package:mainframe_app/features/upload/domain/models/complete_upload_model.dart';
@@ -20,6 +21,9 @@ abstract class ApiService {
 
   @GET(ApiEndpoints.health)
   Future<ApiResponse<void>> checkServerStatus();
+
+  @GET(ApiEndpoints.fetchUser)
+  Future<ApiResponse<List<GalleryWireframeModel>>> getUserInfo();
 
   // /// POST /auth/bootstrap
   @POST(ApiEndpoints.upload)

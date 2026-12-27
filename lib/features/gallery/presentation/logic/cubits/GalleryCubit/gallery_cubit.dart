@@ -16,7 +16,9 @@ import 'package:mainframe_app/core/errors/failures.dart';
 import 'package:mainframe_app/core/services/secure_storage.dart';
 import 'package:mainframe_app/features/gallery/data/entities/gallery_pagination_entity.dart';
 import 'package:mainframe_app/features/gallery/data/usecases/get_images_usecase.dart';
+import 'package:mainframe_app/features/gallery/domain/entities/gallery_date_group.dart';
 import 'package:mainframe_app/features/gallery/domain/entities/gallery_entity.dart';
+import 'package:mainframe_app/features/gallery/domain/entities/gallery_wireframe_entity.dart';
 import 'package:mainframe_app/features/gallery/domain/entities/image_preview_widget_entity.dart';
 import 'package:mainframe_app/features/pair/data/usecases/unpair_usecase.dart';
 import 'package:mainframe_app/features/upload/data/entities/chunk_upload_entity.dart';
@@ -70,18 +72,39 @@ class GalleryCubit extends Cubit<GalleryState> {
   }
 
   void updateImages(List<GalleryEntity> gallery) {
-    int initial = state.gallery.indexWhere((e) => e == null);
-    int p = 0;
-    for (int i = initial; i < initial + gallery.length; i++) {
-      state.gallery[i] = gallery[p++];
+    int dateIndex = state.dateIndex;
+    int mediaIndex = state.mediaIndex;
+    for (var mediaItem in gallery) {
+      state.gallery[dateIndex].gallery[mediaIndex] = mediaItem;
+      if (mediaIndex == state.gallery.length - 1) {
+        dateIndex++;
+        mediaIndex = 0;
+      } else {
+        mediaIndex++;
+      }
+    }
+    emit(state.copyWith(dateIndex: dateIndex, mediaIndex: mediaIndex));
+  }
+
+  Future<void> initializeGallery(
+    BuildContext context,
+    List<GalleryWireframeEntity> galleryWireframe,
+  ) async {
+    for (int i = 0; i < galleryWireframe.length; i++) {
+      state.gallery.add(
+        GalleryDateGroup(
+          gallery: List<GalleryEntity?>.filled(galleryWireframe[i].count, null),
+          date: galleryWireframe[i].date,
+        ),
+      );
     }
     emit(state.copyWith());
+    loadImages(context);
   }
 
   Future<void> loadImages(BuildContext context) async {
-    if (!(state.paginationMeta == null)) {
-      emit(state.copyWith(loadMoreImages: true));
-    }
+    emit(state.copyWith(loadMoreImages: true));
+
     final response = await _getImagesUsecase(
       GalleryPaginationEntity(
         page: (state.paginationMeta?.page ?? 0) + 1,
@@ -97,31 +120,17 @@ class GalleryCubit extends Cubit<GalleryState> {
             content: Text(e.message, style: TextStyles.labelMedium),
           ),
         );
-        if (state.paginationMeta == null) {
-          emit(state.copyWith(pageLoad: false));
-        } else {
-          emit(state.copyWith(loadMoreImages: false));
-        }
+        emit(state.copyWith(pageLoad: false, loadMoreImages: false));
       },
       (response) {
-        if (state.paginationMeta == null) {
-          emit(
-            state.copyWith(
-              gallery: List<GalleryEntity?>.filled(
-                response.paginationMeta.total,
-                null,
-              ),
-            ),
-          );
-        }
+        emit(
+          state.copyWith(
+            paginationMeta: response.paginationMeta,
+            loadMoreImages: false,
+            pageLoad: false,
+          ),
+        );
         updateImages(response.gallery);
-
-        // state.gallery.addAll(response.gallery);
-        if (state.paginationMeta == null) {
-          emit(state.copyWith(pageLoad: false));
-        } else {
-          emit(state.copyWith(loadMoreImages: false));
-        }
         emit(state.copyWith(paginationMeta: response.paginationMeta));
       },
     );

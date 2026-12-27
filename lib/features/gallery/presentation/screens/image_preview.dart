@@ -4,6 +4,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 import 'package:mainframe_app/core/common/widgets/custom_cache_image.dart';
+import 'package:mainframe_app/core/common/widgets/custom_progress_indicator.dart';
 import 'package:mainframe_app/core/constants/spacers.dart';
 import 'package:mainframe_app/core/constants/theme.dart';
 import 'package:mainframe_app/features/gallery/domain/entities/image_preview_widget_entity.dart';
@@ -105,14 +106,7 @@ class _ImagePreviewState extends State<ImagePreview> {
                               //   _pageController,
                               // ),
                               child: state.deleteLoading
-                                  ? SizedBox(
-                                      height: 24,
-                                      width: 24,
-                                      child: CircularProgressIndicator.adaptive(
-                                        backgroundColor:
-                                            ColorsConstants.redChannelPrimary,
-                                      ),
-                                    )
+                                  ? CustomProgressIndicator()
                                   : Icon(
                                       Icons.delete,
                                       size: 24,

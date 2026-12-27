@@ -8,6 +8,8 @@ import 'package:mainframe_app/core/config/api_config.dart';
 import 'package:mainframe_app/core/constants/constants.dart';
 import 'package:mainframe_app/core/constants/usecase.dart';
 import 'package:mainframe_app/core/services/secure_storage.dart';
+import 'package:mainframe_app/features/gallery/data/usecases/get_user_info_usecase.dart';
+import 'package:mainframe_app/features/gallery/domain/entities/gallery_wireframe_entity.dart';
 import 'package:mainframe_app/features/pair/data/entities/pair_usecase_entity.dart';
 import 'package:mainframe_app/features/pair/data/usecases/check_server_status_usecase.dart';
 import 'package:mainframe_app/features/pair/data/usecases/pair_usecase.dart';
@@ -22,11 +24,13 @@ class PairScreenCubit extends Cubit<PairScreenState> {
   final SecureStorageService secureStorageService;
   final PairUsecase _pairUsecase;
   final CheckServerStatusUsecase _checkServerStatusUsecase;
+  final GetUserInfoUsecase _getUserInfoUsecase;
 
   PairScreenCubit(
     this.secureStorageService,
     this._pairUsecase,
     this._checkServerStatusUsecase,
+    this._getUserInfoUsecase,
   ) : super(PairScreenInitial());
 
   Future<void> verifyPair(String normalized, PairingDataEntity entity) async {
@@ -64,7 +68,16 @@ class PairScreenCubit extends Cubit<PairScreenState> {
             res.deviceToken,
           );
           sl<ApiConfig>().baseUrl = normalized;
-          emit(PairScreenSuccess());
+          final result = await _getUserInfoUsecase(NoParams());
+          result.fold(
+            (_) {
+              sl<SecureStorageService>().deleteAll();
+              emit(PairScreenError());
+            },
+            (res) {
+              emit(PairScreenSuccess(galleryWireframe: res));
+            },
+          );
         },
       );
     } catch (_) {

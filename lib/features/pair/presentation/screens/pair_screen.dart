@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:image_picker/image_picker.dart';
+import 'package:mainframe_app/core/common/widgets/custom_progress_indicator.dart';
 import 'package:mainframe_app/core/constants/theme.dart';
 import 'package:mainframe_app/features/pair/presentation/logic/PairScreenCubit/pair_screen_cubit.dart';
 import 'package:mainframe_app/injection/injection_container.dart';
@@ -77,7 +78,10 @@ class _PairScreenState extends State<PairScreen> {
       child: BlocListener<PairScreenCubit, PairScreenState>(
         listener: (context, state) {
           if (state is PairScreenSuccess) {
-            GoRouter.of(context).pushReplacement(Routes.mainAppScreen);
+            GoRouter.of(context).pushReplacement(
+              Routes.mainAppScreen,
+              extra: state.galleryWireframe,
+            );
           } else if (state is PairScreenError) {
             ScaffoldMessenger.of(context).showSnackBar(
               SnackBar(
@@ -104,12 +108,7 @@ class _PairScreenState extends State<PairScreen> {
                     onDetect: (barcodes) => _handleBarcode(context, barcodes),
                     placeholderBuilder: (context) => Container(
                       color: ColorsConstants.background,
-                      child: Center(
-                        child: CircularProgressIndicator.adaptive(
-                          backgroundColor: ColorsConstants.green,
-                          strokeWidth: 1.5,
-                        ),
-                      ),
+                      child: Center(child: CustomProgressIndicator()),
                     ),
                   ),
                   SafeArea(

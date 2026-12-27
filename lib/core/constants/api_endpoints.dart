@@ -5,6 +5,7 @@ abstract final class ApiEndpoints {
   static const String health = '/v1/health';
 
   // ── Auth ─────────────────────────────────────────────────────────
+  static const String fetchUser = '/v1/fetchUser';
   static const String upload = '/v1/uploads';
   static const String images = '/v1/images';
   static const String pair = '/v1/pair';

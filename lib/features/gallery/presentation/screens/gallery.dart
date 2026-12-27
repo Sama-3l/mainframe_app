@@ -5,19 +5,26 @@ import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 import 'package:mainframe_app/core/common/functions/methods.dart';
 import 'package:mainframe_app/core/common/widgets/custom_cache_image.dart';
+import 'package:mainframe_app/core/common/widgets/custom_progress_indicator.dart';
 import 'package:mainframe_app/core/common/widgets/svg_builder.dart';
 import 'package:mainframe_app/core/constants/assets.dart';
 import 'package:mainframe_app/core/constants/theme.dart';
 import 'package:mainframe_app/features/gallery/domain/entities/gallery_entity.dart';
+import 'package:mainframe_app/features/gallery/domain/entities/gallery_wireframe_entity.dart';
 import 'package:mainframe_app/features/gallery/domain/entities/image_preview_widget_entity.dart';
 import 'package:mainframe_app/features/gallery/presentation/logic/cubits/GalleryCubit/gallery_cubit.dart';
 import 'package:mainframe_app/injection/injection_container.dart';
 import 'package:mainframe_app/router/app_route_constants.dart';
 
 class HomePage extends StatefulWidget {
-  const HomePage({super.key, required this.title});
+  const HomePage({
+    super.key,
+    required this.title,
+    required this.galleryWireFrame,
+  });
 
   final String title;
+  final List<GalleryWireframeEntity> galleryWireFrame;
 
   @override
   State<HomePage> createState() => _HomePageState();
@@ -27,7 +34,9 @@ class _HomePageState extends State<HomePage> {
   @override
   Widget build(BuildContext context) {
     return BlocProvider(
-      create: (context) => sl<GalleryCubit>()..loadImages(context),
+      create: (context) =>
+          sl<GalleryCubit>()
+            ..initializeGallery(context, widget.galleryWireFrame),
       child: Gallery(title: "Gallery"),
     );
   }
@@ -77,7 +86,6 @@ class _GalleryState extends State<Gallery> {
       child: BlocBuilder<GalleryCubit, GalleryState>(
         builder: (context, state) {
           final cubit = context.read<GalleryCubit>();
-          final gallery = [MapEntry(DateTime.now(), state.gallery)];
           // Compute once, e.g. in build() before the CustomScrollView
           // final allImages = gallery.expand((e) => e.value).toList();
 
@@ -88,6 +96,7 @@ class _GalleryState extends State<Gallery> {
           //   startIndexes.add(running);
           //   running += group.value.length;
           // }
+          print(state.gallery);
           return Scaffold(
             backgroundColor: ColorsConstants.background,
             body: CustomScrollView(
@@ -171,105 +180,105 @@ class _GalleryState extends State<Gallery> {
                 if (state.pageLoad)
                   SliverFillRemaining(
                     hasScrollBody: false,
-                    child: Center(
-                      child: SizedBox(
-                        height: 32,
-                        width: 32,
-                        child: CircularProgressIndicator.adaptive(
-                          backgroundColor: ColorsConstants.background,
-                        ),
-                      ),
-                    ),
+                    child: Center(child: CustomProgressIndicator()),
                   )
                 else ...[
-                  for (var g = 0; g < gallery.length; g++) ...[
-                    SliverPadding(
-                      padding: EdgeInsetsGeometry.all(16),
-                      sliver: SliverToBoxAdapter(
-                        child: SizedBox(
-                          child: Row(
-                            children: [
-                              Text.rich(
-                                TextSpan(
-                                  style: TextStyles.subtitle,
-                                  children: [
-                                    TextSpan(
-                                      text: gallery[g].key.day.toString(),
-                                    ),
-                                    WidgetSpan(
-                                      alignment: PlaceholderAlignment.top,
-                                      child: Transform.translate(
-                                        offset: const Offset(1, -2),
-                                        child: Text(
-                                          Methods.ordinalSuffix(
-                                            gallery[g].key.day,
-                                          ),
-                                          style: TextStyles.subtitle.copyWith(
-                                            fontSize: 12,
+                  if (state.gallery.isEmpty)
+                    SliverFillRemaining(
+                      hasScrollBody: false,
+                      child: Center(
+                        child: Text(
+                          "No Images Uploaded Yet",
+                          style: TextStyles.button.copyWith(
+                            color: ColorsConstants.paperWhite100,
+                          ),
+                        ),
+                      ),
+                    )
+                  else
+                    for (var g = 0; g < state.gallery.length; g++) ...[
+                      SliverPadding(
+                        padding: EdgeInsetsGeometry.all(16),
+                        sliver: SliverToBoxAdapter(
+                          child: SizedBox(
+                            child: Row(
+                              children: [
+                                Text.rich(
+                                  TextSpan(
+                                    style: TextStyles.subtitle,
+                                    children: [
+                                      TextSpan(
+                                        text: state.gallery[g].date.day
+                                            .toString(),
+                                      ),
+                                      WidgetSpan(
+                                        alignment: PlaceholderAlignment.top,
+                                        child: Transform.translate(
+                                          offset: const Offset(1, -2),
+                                          child: Text(
+                                            Methods.ordinalSuffix(
+                                              state.gallery[g].date.day,
+                                            ),
+                                            style: TextStyles.subtitle.copyWith(
+                                              fontSize: 12,
+                                            ),
                                           ),
                                         ),
                                       ),
-                                    ),
-                                    TextSpan(
-                                      text:
-                                          " ${DateFormat.MMM().format(gallery[g].key)} ",
-                                    ),
-                                  ],
+                                      TextSpan(
+                                        text:
+                                            " ${DateFormat.MMM().format(state.gallery[g].date)} ",
+                                      ),
+                                    ],
+                                  ),
                                 ),
-                              ),
-                              const Spacer(),
-                              SvgBuilder(
-                                iconPath: AppAssets.svgIcons.edit,
-                                height: 18,
-                              ),
-                            ],
+                                const Spacer(),
+                                SvgBuilder(
+                                  iconPath: AppAssets.svgIcons.edit,
+                                  height: 18,
+                                ),
+                              ],
+                            ),
                           ),
                         ),
                       ),
-                    ),
-                    SliverGrid.builder(
-                      itemCount: gallery[g].value.length,
-                      gridDelegate:
-                          const SliverGridDelegateWithFixedCrossAxisCount(
-                            crossAxisCount: 3,
-                            crossAxisSpacing: 4,
-                            mainAxisSpacing: 4,
-                            childAspectRatio: 1,
-                          ),
-                      itemBuilder: (context, index) {
-                        final mediaId = state.gallery[index]?.id;
-                        if (mediaId == null) {
-                          return Container(color: Colors.grey.shade700);
-                        }
-                        return InkWell(
-                          key: ValueKey(mediaId),
-                          onTap: () => GoRouter.of(context).pushNamed(
-                            Routes.imagePreview,
-                            extra: ImagePreviewWidgetEntity(
-                              images: state.gallery
-                                  .whereType<GalleryEntity>()
-                                  .toList(),
-                              imageIndex: index,
+                      SliverGrid.builder(
+                        itemCount: state.gallery[g].gallery.length,
+                        gridDelegate:
+                            const SliverGridDelegateWithFixedCrossAxisCount(
+                              crossAxisCount: 3,
+                              crossAxisSpacing: 4,
+                              mainAxisSpacing: 4,
+                              childAspectRatio: 1,
                             ),
-                          ),
-                          child: CustomCacheImage(mediaId, lowerRes: true),
-                        );
-                      },
-                    ),
-                  ],
+                        itemBuilder: (context, index) {
+                          final dateGalleryItem =
+                              state.gallery[g].gallery[index];
+                          if (dateGalleryItem == null) {
+                            return Container(color: Colors.grey.shade700);
+                          }
+                          final mediaId = dateGalleryItem.id;
+                          return InkWell(
+                            key: ValueKey(mediaId),
+                            onTap: () => GoRouter.of(context).pushNamed(
+                              Routes.imagePreview,
+                              extra: ImagePreviewWidgetEntity(
+                                images: state.gallery
+                                    .whereType<GalleryEntity>()
+                                    .toList(),
+                                imageIndex: index,
+                              ),
+                            ),
+                            child: CustomCacheImage(mediaId, lowerRes: true),
+                          );
+                        },
+                      ),
+                    ],
                   if (state.uploadLoading || state.loadMoreImages)
                     SliverToBoxAdapter(
                       child: Padding(
                         padding: const EdgeInsets.symmetric(vertical: 16),
-                        child: Center(
-                          child: SizedBox(
-                            height: 32,
-                            width: 32,
-                            child: CircularProgressIndicator.adaptive(
-                              backgroundColor: ColorsConstants.background,
-                            ),
-                          ),
-                        ),
+                        child: Center(child: CustomProgressIndicator()),
                       ),
                     ),
                 ],

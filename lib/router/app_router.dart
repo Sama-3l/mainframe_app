@@ -39,6 +39,7 @@ import 'package:go_router/go_router.dart';
 import 'dart:async';
 import 'package:flutter/foundation.dart';
 import 'package:mainframe_app/core/constants/global_variables.dart';
+import 'package:mainframe_app/features/gallery/domain/entities/gallery_wireframe_entity.dart';
 import 'package:mainframe_app/features/gallery/domain/entities/image_preview_widget_entity.dart';
 import 'package:mainframe_app/features/gallery/presentation/screens/gallery.dart';
 import 'package:mainframe_app/features/gallery/presentation/screens/image_preview.dart';
@@ -147,7 +148,8 @@ class AppRouter {
         name: Routes.mainAppScreen,
         path: Routes.mainAppScreen,
         builder: (context, state) {
-          return HomePage(title: "Home");
+          final params = state.extra as List<GalleryWireframeEntity>;
+          return HomePage(title: "Home", galleryWireFrame: params);
         },
       ),
       GoRoute(
