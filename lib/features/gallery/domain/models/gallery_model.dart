@@ -15,6 +15,8 @@ class GalleryModel {
   final DateTime sortAt;
   final DateTime uploadedAt;
   final DateTime modifiedAt;
+  final int height;
+  final int width;
   final String deviceModel;
   final String deviceOs;
   final String status;
@@ -32,6 +34,8 @@ class GalleryModel {
     required this.sortAt,
     required this.uploadedAt,
     required this.modifiedAt,
+    required this.height,
+    required this.width,
     required this.deviceModel,
     required this.deviceOs,
     required this.status,
@@ -51,6 +55,8 @@ class GalleryModel {
       sortAt: entity.sortAt,
       uploadedAt: entity.uploadedAt,
       modifiedAt: entity.modifiedAt,
+      height: entity.height,
+      width: entity.width,
       deviceModel: entity.deviceModel,
       deviceOs: entity.deviceOs,
       status: entity.status,
@@ -67,6 +73,8 @@ class GalleryModel {
       originalFilename: originalFilename,
       mimeType: mimeType,
       sizeBytes: sizeBytes,
+      height: height,
+      width: width,
       capturedAt: capturedAt,
       sortAt: sortAt,
       uploadedAt: uploadedAt,

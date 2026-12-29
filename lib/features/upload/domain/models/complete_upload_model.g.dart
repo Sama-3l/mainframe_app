@@ -9,8 +9,8 @@ part of 'complete_upload_model.dart';
 CompleteUploadResponseModel _$CompleteUploadResponseModelFromJson(
   Map<String, dynamic> json,
 ) => CompleteUploadResponseModel(
-  mediaId: json['mediaId'] as String,
   status: json['status'] as String,
+  mediaItem: GalleryModel.fromJson(json['mediaItem'] as Map<String, dynamic>),
   sha256: json['sha256'] as String,
   size: (json['size'] as num).toInt(),
 );
@@ -18,7 +18,7 @@ CompleteUploadResponseModel _$CompleteUploadResponseModelFromJson(
 Map<String, dynamic> _$CompleteUploadResponseModelToJson(
   CompleteUploadResponseModel instance,
 ) => <String, dynamic>{
-  'mediaId': instance.mediaId,
+  'mediaItem': instance.mediaItem,
   'status': instance.status,
   'sha256': instance.sha256,
   'size': instance.size,

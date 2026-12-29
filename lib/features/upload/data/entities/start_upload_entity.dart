@@ -6,6 +6,8 @@ class StartUploadEntity {
   final String deviceModel;
   final String deviceOS;
   final String capturedAt;
+  final int height;
+  final int width;
 
   StartUploadEntity({
     required this.filename,
@@ -15,6 +17,8 @@ class StartUploadEntity {
     required this.deviceModel,
     required this.deviceOS,
     required this.capturedAt,
+    required this.height,
+    required this.width,
   });
 
   Map<String, dynamic> toJson() {
@@ -26,6 +30,8 @@ class StartUploadEntity {
       "deviceModel": deviceModel,
       "deviceOS": deviceOS,
       "capturedAt": capturedAt,
+      "height": height,
+      "width": width,
     };
   }
 }

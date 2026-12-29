@@ -2,7 +2,6 @@
 
 import 'dart:io';
 import 'dart:math';
-
 import 'package:bloc/bloc.dart';
 import 'package:dartz/dartz.dart';
 import 'package:device_info_plus/device_info_plus.dart';
@@ -10,6 +9,7 @@ import 'package:go_router/go_router.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:mainframe_app/core/client/api_response.dart';
+import 'package:mainframe_app/core/common/functions/methods.dart';
 import 'package:mainframe_app/core/constants/constants.dart';
 import 'package:mainframe_app/core/constants/theme.dart';
 import 'package:mainframe_app/core/errors/failures.dart';
@@ -147,10 +147,25 @@ class GalleryCubit extends Cubit<GalleryState> {
       final files = await Future.wait(
         picked.map((e) async {
           final bytes = await e.readAsBytes();
+          final mimeType = e.mimeType ?? lookupMimeType(e.path) ?? 'image/jpeg';
+          final isVideo = mimeType.startsWith('video/');
+
+          int height, width;
+          if (isVideo) {
+            final size = await Methods.videoSize(e.path);
+            width = size.$1;
+            height = size.$2;
+          } else {
+            final size = await Methods.imageSize(e.path);
+            width = size.$1;
+            height = size.$2;
+          }
           return GalleryEntity.localImage(
             e.name,
-            e.mimeType ?? lookupMimeType(e.path) ?? 'image/jpeg',
+            mimeType,
             bytes,
+            height,
+            width,
           );
         }),
       );
@@ -229,7 +244,18 @@ class GalleryCubit extends Cubit<GalleryState> {
           lookupMimeType(file.path) ??
           'application/octet-stream';
       final capturedAt = (await file.lastModified()).toUtc().toIso8601String();
+      final isVideo = mimeType.startsWith('video/');
 
+      int height, width;
+      if (isVideo) {
+        final size = await Methods.videoSize(file.path);
+        width = size.$1;
+        height = size.$2;
+      } else {
+        final size = await Methods.imageSize(file.path);
+        width = size.$1;
+        height = size.$2;
+      }
       final response = await _startUploadUsecase(
         StartUploadEntity(
           filename: file.name,
@@ -239,6 +265,8 @@ class GalleryCubit extends Cubit<GalleryState> {
           deviceModel: name,
           deviceOS: platform,
           capturedAt: capturedAt,
+          height: height,
+          width: width,
         ),
       );
 

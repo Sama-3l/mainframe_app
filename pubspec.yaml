@@ -67,6 +67,7 @@ dependencies:
   mobile_scanner: ^7.4.2
   device_info_plus: ^13.3.0
   flutter_launcher_icons: ^0.14.4
+  video_player: ^2.14.1
 
 dev_dependencies:
   flutter_test:

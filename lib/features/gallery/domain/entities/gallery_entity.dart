@@ -11,6 +11,8 @@ class GalleryEntity {
   final DateTime sortAt;
   final DateTime uploadedAt;
   final DateTime modifiedAt;
+  final int height;
+  final int width;
   final String deviceModel;
   final String deviceOs;
   final String status;
@@ -29,6 +31,8 @@ class GalleryEntity {
     required this.sortAt,
     required this.uploadedAt,
     required this.modifiedAt,
+    required this.height,
+    required this.width,
     required this.deviceModel,
     required this.deviceOs,
     required this.status,
@@ -41,6 +45,8 @@ class GalleryEntity {
     String filename,
     String mimeType,
     Uint8List bytes,
+    int height,
+    int width,
   ) {
     return GalleryEntity(
       id: "",
@@ -53,6 +59,8 @@ class GalleryEntity {
       sortAt: DateTime.now(),
       uploadedAt: DateTime.now(),
       modifiedAt: DateTime.now(),
+      height: height,
+      width: width,
       deviceModel: "",
       deviceOs: "",
       status: "",
