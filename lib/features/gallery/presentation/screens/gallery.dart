@@ -263,7 +263,7 @@ class _GalleryState extends State<Gallery> {
                             onTap: () => GoRouter.of(context).pushNamed(
                               Routes.imagePreview,
                               extra: ImagePreviewWidgetEntity(
-                                images: state.gallery
+                                images: state.gallery[g].gallery
                                     .whereType<GalleryEntity>()
                                     .toList(),
                                 imageIndex: index,
