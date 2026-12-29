@@ -96,7 +96,6 @@ class _GalleryState extends State<Gallery> {
           //   startIndexes.add(running);
           //   running += group.value.length;
           // }
-          print(state.gallery);
           return Scaffold(
             backgroundColor: ColorsConstants.background,
             body: CustomScrollView(

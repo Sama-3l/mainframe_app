@@ -76,7 +76,7 @@ class GalleryCubit extends Cubit<GalleryState> {
     int mediaIndex = state.mediaIndex;
     for (var mediaItem in gallery) {
       state.gallery[dateIndex].gallery[mediaIndex] = mediaItem;
-      if (mediaIndex == state.gallery.length - 1) {
+      if (mediaIndex == state.gallery[dateIndex].gallery.length - 1) {
         dateIndex++;
         mediaIndex = 0;
       } else {
