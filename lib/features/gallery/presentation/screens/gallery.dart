@@ -8,8 +8,8 @@ import 'package:mainframe_app/core/common/widgets/custom_cache_image.dart';
 import 'package:mainframe_app/core/common/widgets/custom_progress_indicator.dart';
 import 'package:mainframe_app/core/common/widgets/svg_builder.dart';
 import 'package:mainframe_app/core/constants/assets.dart';
+import 'package:mainframe_app/core/constants/constants.dart';
 import 'package:mainframe_app/core/constants/theme.dart';
-import 'package:mainframe_app/features/gallery/domain/entities/gallery_entity.dart';
 import 'package:mainframe_app/features/gallery/domain/entities/gallery_wireframe_entity.dart';
 import 'package:mainframe_app/features/gallery/domain/entities/image_preview_widget_entity.dart';
 import 'package:mainframe_app/features/gallery/presentation/logic/cubits/GalleryCubit/gallery_cubit.dart';
@@ -197,9 +197,10 @@ class _GalleryState extends State<Gallery> {
                   else
                     for (var g = 0; g < state.gallery.length; g++) ...[
                       SliverPadding(
-                        padding: EdgeInsetsGeometry.all(16),
+                        padding: EdgeInsetsGeometry.symmetric(horizontal: 16),
                         sliver: SliverToBoxAdapter(
                           child: SizedBox(
+                            height: AppConstants.dateTileHeight,
                             child: Row(
                               children: [
                                 Text.rich(
@@ -232,9 +233,12 @@ class _GalleryState extends State<Gallery> {
                                   ),
                                 ),
                                 const Spacer(),
-                                SvgBuilder(
-                                  iconPath: AppAssets.svgIcons.edit,
-                                  height: 18,
+                                InkWell(
+                                  onTap: () {},
+                                  child: SvgBuilder(
+                                    iconPath: AppAssets.svgIcons.edit,
+                                    height: 18,
+                                  ),
                                 ),
                               ],
                             ),
@@ -245,7 +249,8 @@ class _GalleryState extends State<Gallery> {
                         itemCount: state.gallery[g].gallery.length,
                         gridDelegate:
                             const SliverGridDelegateWithFixedCrossAxisCount(
-                              crossAxisCount: 3,
+                              crossAxisCount:
+                                  AppConstants.galleryCrossAxisCount,
                               crossAxisSpacing: 4,
                               mainAxisSpacing: 4,
                               childAspectRatio: 1,
@@ -253,21 +258,34 @@ class _GalleryState extends State<Gallery> {
                         itemBuilder: (context, index) {
                           final dateGalleryItem =
                               state.gallery[g].gallery[index];
-                          if (dateGalleryItem == null) {
+                          if (dateGalleryItem.id.isEmpty) {
                             return Container(color: Colors.grey.shade700);
                           }
                           final mediaId = dateGalleryItem.id;
+
                           return InkWell(
                             key: ValueKey(mediaId),
-                            onTap: () => GoRouter.of(context).pushNamed(
-                              Routes.imagePreview,
-                              extra: ImagePreviewWidgetEntity(
-                                images: state.gallery[g].gallery
-                                    .whereType<GalleryEntity>()
-                                    .toList(),
-                                imageIndex: index,
-                              ),
-                            ),
+                            onTap: () {
+                              final images = state.gallery
+                                  .expand((group) => group.gallery)
+                                  .toList();
+                              final imageIndex =
+                                  state.gallery
+                                      .take(g)
+                                      .fold<int>(
+                                        0,
+                                        (sum, group) =>
+                                            sum + group.gallery.length,
+                                      ) +
+                                  index;
+                              GoRouter.of(context).pushNamed(
+                                Routes.imagePreview,
+                                extra: ImagePreviewWidgetEntity(
+                                  images: images,
+                                  imageIndex: imageIndex,
+                                ),
+                              );
+                            },
                             child: CustomCacheImage(mediaId, lowerRes: true),
                           );
                         },

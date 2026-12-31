@@ -12,14 +12,15 @@ import 'package:mainframe_app/core/client/api_response.dart';
 import 'package:mainframe_app/core/common/functions/methods.dart';
 import 'package:mainframe_app/core/constants/constants.dart';
 import 'package:mainframe_app/core/constants/theme.dart';
+import 'package:mainframe_app/core/constants/usecase.dart';
 import 'package:mainframe_app/core/errors/failures.dart';
 import 'package:mainframe_app/core/services/secure_storage.dart';
 import 'package:mainframe_app/features/gallery/data/entities/gallery_pagination_entity.dart';
 import 'package:mainframe_app/features/gallery/data/usecases/get_images_usecase.dart';
+import 'package:mainframe_app/features/gallery/data/usecases/get_wireframe_details_usecase.dart';
 import 'package:mainframe_app/features/gallery/domain/entities/gallery_date_group.dart';
 import 'package:mainframe_app/features/gallery/domain/entities/gallery_entity.dart';
 import 'package:mainframe_app/features/gallery/domain/entities/gallery_wireframe_entity.dart';
-import 'package:mainframe_app/features/gallery/domain/entities/image_preview_widget_entity.dart';
 import 'package:mainframe_app/features/pair/data/usecases/unpair_usecase.dart';
 import 'package:mainframe_app/features/upload/data/entities/chunk_upload_entity.dart';
 import 'package:mainframe_app/features/upload/data/entities/start_upload_entity.dart';
@@ -30,6 +31,8 @@ import 'package:mainframe_app/features/upload/domain/entities/start_upload_respo
 import 'package:mainframe_app/router/app_route_constants.dart';
 import "package:mime/mime.dart";
 import 'package:crypto/crypto.dart';
+import 'package:photo_manager/photo_manager.dart';
+import 'package:wechat_assets_picker/wechat_assets_picker.dart';
 // import 'package:photo_manager/photo_manager.dart';
 
 part 'gallery_state.dart';
@@ -43,6 +46,7 @@ class GalleryCubit extends Cubit<GalleryState> {
   final StartUploadUsecase _startUploadUsecase;
   final ChunkUploadUsecase _chunkUploadUsecase;
   final CompleteUploadUsecase _completeUploadUsecase;
+  final GetWireframeDetailsUsecase _getWireframeDetailsUsecase;
 
   GalleryCubit(
     this._secureStorageService,
@@ -52,6 +56,7 @@ class GalleryCubit extends Cubit<GalleryState> {
     this._startUploadUsecase,
     this._chunkUploadUsecase,
     this._completeUploadUsecase,
+    this._getWireframeDetailsUsecase,
   ) : super(GalleryUpdate(gallery: [], pageLoad: true));
 
   Future<void> unpair(BuildContext context) async {
@@ -90,16 +95,70 @@ class GalleryCubit extends Cubit<GalleryState> {
     BuildContext context,
     List<GalleryWireframeEntity> galleryWireframe,
   ) async {
+    int total = 0;
     for (int i = 0; i < galleryWireframe.length; i++) {
       state.gallery.add(
         GalleryDateGroup(
-          gallery: List<GalleryEntity?>.filled(galleryWireframe[i].count, null),
+          gallery: List<GalleryEntity>.generate(
+            galleryWireframe[i].count,
+            (_) => GalleryEntity.nullImage(),
+          ),
           date: galleryWireframe[i].date,
         ),
       );
+      total += galleryWireframe[i].count;
     }
-    emit(state.copyWith());
+    emit(state.copyWith(pageLoad: false));
+    await getWireframeDetails(context, total);
     loadImages(context);
+  }
+
+  Future<void> getWireframeDetails(BuildContext context, int totalMedia) async {
+    final result = await _getWireframeDetailsUsecase(NoParams());
+
+    result.fold(
+      (e) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            backgroundColor: ColorsConstants.background,
+            content: Text(e.message, style: TextStyles.labelMedium),
+          ),
+        );
+      },
+      (res) {
+        final List<MapEntry<String, List<String>>> times = [];
+        times.addAll(res.dateTimeList.entries);
+
+        // Sort dates (newest first)
+        times.sort((a, b) => b.key.compareTo(a.key));
+
+        // Sort times within each date (newest first)
+        for (final entry in times) {
+          entry.value.sort((a, b) => b.compareTo(a));
+        }
+        int dateIndex = 0;
+        int mediaIndex = 0;
+        for (int i = 0; i < totalMedia; i++) {
+          state.gallery[dateIndex].gallery[mediaIndex] = state
+              .gallery[dateIndex]
+              .gallery[mediaIndex]
+              .copyWith(
+                sortAt: Methods.isoToDateTime(
+                  state.gallery[dateIndex].date,
+                  times[dateIndex].value[mediaIndex],
+                ),
+              );
+
+          if (mediaIndex == state.gallery[dateIndex].gallery.length - 1) {
+            dateIndex++;
+            mediaIndex = 0;
+          } else {
+            mediaIndex++;
+          }
+        }
+        emit(state.copyWith());
+      },
+    );
   }
 
   Future<void> loadImages(BuildContext context) async {
@@ -138,49 +197,66 @@ class GalleryCubit extends Cubit<GalleryState> {
 
   Future<void> pickImages(BuildContext context) async {
     try {
-      final picker = ImagePicker();
-      final List<XFile> picked = await picker.pickMultiImage(imageQuality: 100);
+      final assets = await AssetPicker.pickAssets(
+        context,
+        pickerConfig: AssetPickerConfig(
+          requestType: RequestType.image,
+          maxAssets: 20,
+          limitedPermissionOverlayPredicate: (PermissionState state) => false,
+          specialItems: [
+            SpecialItem<AssetPathEntity>(
+              position: SpecialItemPosition.prepend, // first tile in the grid
+              builder: (context, path, permissionState) {
+                // Returning null hides the tile
+                if (permissionState != PermissionState.limited) return null;
 
-      if (picked.isEmpty || !context.mounted) return;
-      final files = await Future.wait(
-        picked.map((e) async {
-          final bytes = await e.readAsBytes();
-          final mimeType = e.mimeType ?? lookupMimeType(e.path) ?? 'image/jpeg';
-          final isVideo = mimeType.startsWith('video/');
-
-          int height, width;
-          if (isVideo) {
-            final size = await Methods.videoSize(e.path);
-            width = size.$1;
-            height = size.$2;
-          } else {
-            final size = await Methods.imageSize(e.path);
-            width = size.$1;
-            height = size.$2;
-          }
-          return GalleryEntity.localImage(
-            e.name,
-            mimeType,
-            bytes,
-            height,
-            width,
-          );
-        }),
+                return InkWell(
+                  onTap: () =>
+                      PhotoManager.presentLimited(type: RequestType.image),
+                  child: const Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Icon(Icons.add_photo_alternate_outlined, size: 32),
+                      SizedBox(height: 4),
+                      Text('Add more'),
+                    ],
+                  ),
+                );
+              },
+            ),
+          ],
+        ),
       );
-      // Use the selected images
+      if (assets == null || assets.isEmpty) return;
 
-      final result =
-          await GoRouter.of(context).pushNamed(
-                Routes.imagePreview,
-                extra: ImagePreviewWidgetEntity(
-                  images: files,
-                  imageIndex: 0,
-                  confirmUpload: true,
-                ),
-              )
-              as bool?;
-      if (result != null && result) {
-        uploadImages(context, picked);
+      // final files = await Future.wait(
+      //   assets.map((asset) async {
+      //     final file = await asset.file;
+      //     if (file == null) throw Exception('Could not load ${asset.id}');
+
+      //     return GalleryEntity.localImage(
+      //       await asset.titleAsync,
+      //       lookupMimeType(file.path) ?? 'image/jpeg',
+      //       await file.readAsBytes(), // revisit for video previews
+      //       asset.height,
+      //       asset.width,
+      //     );
+      //   }),
+      // );
+      if (!context.mounted) return;
+
+      final result = true;
+      // await GoRouter.of(context).pushNamed<bool>(
+      //   Routes.imagePreview,
+      //   extra: ImagePreviewWidgetEntity(
+      //     images: files,
+      //     imageIndex: 0,
+      //     confirmUpload: true,
+      //   ),
+      // );
+
+      if (result == true && context.mounted) {
+        await uploadImages(context, assets);
       }
     } catch (e) {
       debugPrint('Image pick failed: $e');
@@ -219,41 +295,84 @@ class GalleryCubit extends Cubit<GalleryState> {
     return Right(true);
   }
 
-  Future<void> uploadImages(BuildContext context, List<XFile> picked) async {
+  int _insertIndex<T>(List<T> list, bool Function(T item) isNewer) {
+    int l = 0;
+    int r = list.length; // not length - 1, so we can insert at the end
+
+    while (l < r) {
+      final mid = l + ((r - l) ~/ 2);
+      if (isNewer(list[mid])) {
+        l = mid + 1;
+      } else {
+        r = mid;
+      }
+    }
+    return l;
+  }
+
+  void addUploadedMedia(GalleryEntity media) {
+    int dateIndex = 0;
+    int mediaIndex = 0;
+
+    final day = Methods.getDayDateTime(media.sortAt);
+
+    dateIndex = _insertIndex(
+      state.gallery,
+      (group) => Methods.getDayDateTime(group.date).isAfter(day),
+    );
+
+    final isNewDay =
+        dateIndex == state.gallery.length ||
+        Methods.getDayDateTime(state.gallery[dateIndex].date) != day;
+
+    mediaIndex = isNewDay
+        ? 0
+        : _insertIndex(
+            state.gallery[dateIndex].gallery,
+            (galleryMedia) => galleryMedia.sortAt.isAfter(media.sortAt),
+          );
+    if (isNewDay) {
+      state.gallery.insert(
+        dateIndex,
+        GalleryDateGroup(gallery: [media], date: day),
+      );
+    } else {
+      state.gallery[dateIndex].gallery.insert(mediaIndex, media);
+    }
+
+    emit(state.copyWith());
+  }
+
+  Future<void> uploadImages(
+    BuildContext context,
+    List<AssetEntity> assets,
+  ) async {
     final info = DeviceInfoPlugin();
-    String name = "Device";
-    String? platform = "android";
+    String name = 'Device';
+    String platform = 'android';
 
     if (Platform.isAndroid) {
       final a = await info.androidInfo;
       name = '${a.manufacturer} ${a.model}';
-      platform = 'android';
-    }
-    if (Platform.isIOS) {
+    } else if (Platform.isIOS) {
       final i = await info.iosInfo;
       name = i.name;
       platform = 'ios';
     }
 
-    for (final file in picked) {
-      final size = await file.length();
-      final mimeType =
-          file.mimeType ??
-          lookupMimeType(file.path) ??
-          'application/octet-stream';
-      final capturedAt = (await file.lastModified()).toUtc().toIso8601String();
-      final isVideo = mimeType.startsWith('video/');
+    for (final asset in assets) {
+      final source = await asset.file;
+      if (source == null) continue;
 
-      int height, width;
-      if (isVideo) {
-        final size = await Methods.videoSize(file.path);
-        width = size.$1;
-        height = size.$2;
-      } else {
-        final size = await Methods.imageSize(file.path);
-        width = size.$1;
-        height = size.$2;
-      }
+      final mimeType =
+          lookupMimeType(source.path) ?? 'application/octet-stream';
+      final file = XFile(source.path, mimeType: mimeType);
+      final size = await file.length();
+
+      final capturedAt = asset.createDateTime
+          .toIso8601String(); // the gallery time
+      final width = asset.width;
+      final height = asset.height;
       final response = await _startUploadUsecase(
         StartUploadEntity(
           filename: file.name,
@@ -318,7 +437,8 @@ class GalleryCubit extends Cubit<GalleryState> {
                   );
                 },
                 (res) async {
-                  await loadImages(context);
+                  addUploadedMedia(res.mediaItem);
+                  // await loadImages(context);
                   emit(state.copyWith(uploadLoading: false));
                 },
               );

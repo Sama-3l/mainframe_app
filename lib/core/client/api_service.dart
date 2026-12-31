@@ -3,6 +3,7 @@ import 'package:mainframe_app/core/client/api_response.dart';
 import 'package:mainframe_app/core/constants/api_endpoints.dart';
 import 'package:mainframe_app/features/gallery/domain/models/gallery_model.dart';
 import 'package:mainframe_app/features/gallery/domain/models/gallery_wireframe_model.dart';
+import 'package:mainframe_app/features/gallery/domain/models/wireframe_details_model.dart';
 import 'package:mainframe_app/features/pair/domain/models/pair_response_model.dart';
 import 'package:mainframe_app/features/upload/domain/models/chunk_upload_response_model.dart';
 import 'package:mainframe_app/features/upload/domain/models/complete_upload_model.dart';
@@ -71,4 +72,7 @@ abstract class ApiService {
   Future<ApiResponse<CompleteUploadResponseModel>> completeUpload(
     @Path('uploadId') String uploadId,
   );
+
+  @GET(ApiEndpoints.getWireframeDetails)
+  Future<ApiResponse<WireframeDetailsModel>> getWireframeDetails();
 }

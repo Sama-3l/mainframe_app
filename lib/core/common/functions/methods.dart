@@ -22,6 +22,24 @@ class Methods {
     return DateFormat('yyyy-MM-dd').format(now);
   }
 
+  static DateTime isoToDateTime(DateTime date, String time) {
+    // Accepts "HH:mm", "HH:mm:ss" or "HH:mm:ss.SSS"
+    final parts = time.split('.').first.split(':').map(int.parse).toList();
+
+    return DateTime(
+      date.year,
+      date.month,
+      date.day,
+      parts[0],
+      parts[1],
+      parts.length > 2 ? parts[2] : 0,
+    );
+  }
+
+  static DateTime getDayDateTime(DateTime now) {
+    return DateTime(now.year, now.month, now.day);
+  }
+
   static Future<(int, int)> imageSize(String path) async {
     final buffer = await ui.ImmutableBuffer.fromFilePath(path);
     final descriptor = await ui.ImageDescriptor.encoded(buffer);

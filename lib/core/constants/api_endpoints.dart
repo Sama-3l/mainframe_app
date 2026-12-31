@@ -6,6 +6,7 @@ abstract final class ApiEndpoints {
 
   // ── Auth ─────────────────────────────────────────────────────────
   static const String fetchUser = '/v1/fetchUser';
+  static const String getWireframeDetails = '/v1/getWireframeDetails';
   static const String upload = '/v1/uploads';
   static const String images = '/v1/images';
   static const String pair = '/v1/pair';

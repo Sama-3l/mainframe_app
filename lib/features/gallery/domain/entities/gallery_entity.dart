@@ -1,3 +1,4 @@
+// ignore_for_file: public_member_api_docs, sort_constructors_first
 import 'dart:typed_data';
 
 class GalleryEntity {
@@ -41,6 +42,10 @@ class GalleryEntity {
     this.deletedAt,
   });
 
+  GalleryEntity updateSortAtDate(DateTime sortAt) {
+    return copyWith(sortAt: sortAt);
+  }
+
   factory GalleryEntity.localImage(
     String filename,
     String mimeType,
@@ -65,6 +70,68 @@ class GalleryEntity {
       deviceOs: "",
       status: "",
       bytes: bytes,
+    );
+  }
+
+  factory GalleryEntity.nullImage() {
+    return GalleryEntity(
+      id: "",
+      ownerId: "",
+      type: "",
+      originalFilename: "",
+      mimeType: "",
+      sizeBytes: 0,
+      capturedAt: DateTime.now(),
+      sortAt: DateTime.now(),
+      uploadedAt: DateTime.now(),
+      modifiedAt: DateTime.now(),
+      height: 0,
+      width: 0,
+      deviceModel: "",
+      deviceOs: "",
+      status: "",
+    );
+  }
+
+  GalleryEntity copyWith({
+    String? id,
+    String? ownerId,
+    String? type,
+    String? originalFilename,
+    String? mimeType,
+    int? sizeBytes,
+    DateTime? capturedAt,
+    DateTime? sortAt,
+    DateTime? uploadedAt,
+    DateTime? modifiedAt,
+    int? height,
+    int? width,
+    String? deviceModel,
+    String? deviceOs,
+    String? status,
+    String? error,
+    String? deletedAt,
+    Uint8List? bytes,
+  }) {
+    return GalleryEntity(
+      id: id ?? this.id,
+      ownerId: ownerId ?? this.ownerId,
+      type: type ?? this.type,
+      originalFilename: originalFilename ?? this.originalFilename,
+      mimeType: mimeType ?? this.mimeType,
+      sizeBytes: sizeBytes ?? this.sizeBytes,
+      capturedAt: capturedAt ?? this.capturedAt,
+      sortAt: sortAt ?? this.sortAt,
+      uploadedAt: uploadedAt ?? this.uploadedAt,
+      modifiedAt: modifiedAt ?? this.modifiedAt,
+      height: height ?? this.height,
+      width: width ?? this.width,
+      deviceModel: deviceModel ?? this.deviceModel,
+      deviceOs: deviceOs ?? this.deviceOs,
+      status: status ?? this.status,
+      error: error ?? this.error,
+      deletedAt: deletedAt ?? this.deletedAt,
+      bytes: bytes ?? this.bytes,
     );
   }
 }

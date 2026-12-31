@@ -9,6 +9,7 @@ import 'package:mainframe_app/features/gallery/data/repo/gallery_repo_impl.dart'
 import 'package:mainframe_app/features/gallery/data/usecases/delete_media_usecase.dart';
 import 'package:mainframe_app/features/gallery/data/usecases/get_images_usecase.dart';
 import 'package:mainframe_app/features/gallery/data/usecases/get_user_info_usecase.dart';
+import 'package:mainframe_app/features/gallery/data/usecases/get_wireframe_details_usecase.dart';
 import 'package:mainframe_app/features/gallery/domain/repo/gallery_repo.dart';
 import 'package:mainframe_app/features/gallery/presentation/logic/cubits/GalleryCubit/gallery_cubit.dart';
 import 'package:mainframe_app/features/gallery/presentation/logic/cubits/ImagePreviewCubit/image_preview_cubit.dart';
@@ -66,6 +67,9 @@ Future<void> _galleryDependencies() async {
   sl.registerLazySingleton<GetUserInfoUsecase>(
     () => GetUserInfoUsecase(sl<GalleryRepo>()),
   );
+  sl.registerLazySingleton<GetWireframeDetailsUsecase>(
+    () => GetWireframeDetailsUsecase(sl<GalleryRepo>()),
+  );
 
   sl.registerFactory<GalleryCubit>(
     () => GalleryCubit(
@@ -75,6 +79,7 @@ Future<void> _galleryDependencies() async {
       sl<StartUploadUsecase>(),
       sl<ChunkUploadUsecase>(),
       sl<CompleteUploadUsecase>(),
+      sl<GetWireframeDetailsUsecase>(),
     ),
   );
 
