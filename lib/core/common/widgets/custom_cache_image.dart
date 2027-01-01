@@ -43,7 +43,7 @@ class _CustomCacheImageState extends State<CustomCacheImage> {
       cacheKey: widget.mediaId,
       httpHeaders: {'Authorization': 'Bearer $token'},
       memCacheWidth: widget.lowerRes
-          ? MediaQuery.of(context).size.width ~/ 3
+          ? MediaQuery.of(context).size.width ~/ 1.25
           : null,
       fadeInDuration: Duration.zero,
       fadeOutDuration: Duration.zero,
